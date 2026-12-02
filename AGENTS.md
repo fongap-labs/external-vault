@@ -28,4 +28,3 @@
 - 程序源码、测试、构建和打包实现及私有配置应保存在各自的源仓库。不得将版本化可执行文件、安装包或程序包提交到 Git 树。
 - 源仓库负责构建和验证产物，然后向 Action Worker 派发 `run-release`。目标仓库的写入凭据保存在 Action Worker。
 - 修改分发行为前，遵循 `docs/ARCHITECTURE.md` 与 `docs/DISTRIBUTION_GOVERNANCE.md`。
-- 本仓库没有 `CHANGELOG.md`；不得为记录文档维护而新建重复的变更日志。
