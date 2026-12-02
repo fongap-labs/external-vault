@@ -1,5 +1,5 @@
-# AGENTS — Public skill assets
+# 智能体指南——公开 Skill 资产
 
-- Follow the root AGENTS.md. This directory owns independently reusable public specifications and reference prompts, not organization-wide agent behavior.
-- Keep each asset self-contained for its intended use. Do not copy shared bug-fix, CI, review, release or agent-execution rules; their authority remains Action Worker.
-- Do not include private configuration, credentials, product source or executable packages. Update the existing README index when adding, renaming or removing an asset.
+- 遵循仓库根目录的 `AGENTS.md`。本目录维护可独立复用的公开规范和参考提示，不负责组织级 Agent 行为。
+- 每项资产应能独立用于其预期场景。不得复制共享故障修复、CI、评审、发布或 Agent 执行规则；这些规则仍以 Action Worker 为准。
+- 不得包含私有配置、凭据、产品源码或可执行程序包。新增、重命名或移除资产时，须更新现有 README 索引。

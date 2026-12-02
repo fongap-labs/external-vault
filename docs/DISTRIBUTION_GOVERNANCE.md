@@ -5,21 +5,21 @@
 ## 发布模型
 
 ```text
-source repository + release manifest
+源仓库 + release manifest
         ↓
-Action Worker source / CI admission
+Action Worker 源码与 CI 准入
         ↓
-central build + test + package
+中央构建、测试与打包
         ↓
-release artifact + release provenance
+发布产物与来源证明
         ↓
 Action Worker Release Governance
         ↓
 external-vault GitHub Release
         ↓
-tools/ metadata
+tools/ 元数据
         ↓
-public download
+公开下载
 ```
 
 程序源码不属于 `external-vault`。
@@ -35,11 +35,11 @@ GitHub Releases 是以下内容的规范位置：
 - 校验和文件；
 - 发布说明。
 
-不要将版本化的程序产物提交到 Git 树中。
+不得将版本化的程序产物提交到 Git 树中。
 
 ## 发布标签与验证
 
-Release 标签指向一个提交。只有该提交带有有效签名时，GitHub 才会在 Release 上显示已验证（verified）徽章，因此流水线生成的 Release 必须指向已签名的提交。工具同步（tool sync，参见 Action Worker 的工具同步）在默认分支 HEAD 没有有效签名时会推迟发布。此规则生效前创建的 Release 可能指向未签名的提交；未经 owner 批准，不得移动这些标签。
+Release 标签指向一个提交。只有该提交带有有效签名时，GitHub 才会在 Release 上显示已验证徽章，因此流水线生成的 Release 必须指向已签名的提交。工具同步（参见 Action Worker 中的工具同步流程）在默认分支 HEAD 没有有效签名时会推迟发布。此规则生效前创建的 Release 可能指向未签名的提交；未经 owner 批准，不得移动这些标签。
 
 ## 工具目录
 
@@ -56,11 +56,11 @@ Release 标签指向一个提交。只有该提交带有有效签名时，GitHub
 - 校验和元数据；
 - 许可证与上游归属信息。
 
-保持元数据小巧、确定、基于文本。
+元数据应保持精简、确定且为文本格式。
 
 ## 已发布清单
 
-`output/**/manifest.json` 是已发布的简报输出。发布路径与中央 CI 以失败即关闭（fail-closed）的方式执行 `.github/manifest-allowlist.json`：
+`output/**/manifest.json` 是已发布的简报输出。发布路径与中央 CI 以失败即关闭（`fail-closed`）的方式执行 `.github/manifest-allowlist.json`：
 
 - 字段允许列表：任何不在 `allowed_keys` 中的字段都会使门禁失败；
 - 对所有字符串值执行黑名单检查：traceback 模式、`0x` 十六进制地址与 Windows 路径；
@@ -72,7 +72,7 @@ Release 标签指向一个提交。只有该提交带有有效签名时，GitHub
 
 ## 输出保留
 
-Git 树中每个项目在 `output/` 下最多保留最新的周期数由 `.github/output-retention.json` 声明（`default_periods` 为默认上限，`projects` 可按项目目录覆盖，当前均为 14）；中央 CI 的环境变量 `EXTERNAL_VAULT_OUTPUT_RETENTION_PERIODS` 仍可整体覆盖。发布流水线（Action Worker 的 `prepare-publication-target.ts`）在提交前按该配置清理更早的周期；长期历史应保存在 GitHub Releases 或归档中，而非 Git 树。超出保留窗口时，中央 CI 会失败。
+Git 树中每个项目在 `output/` 下最多保留的周期数由 `.github/output-retention.json` 声明（`default_periods` 为默认上限，`projects` 可按项目目录覆盖，当前均为 14）；中央 CI 的环境变量 `EXTERNAL_VAULT_OUTPUT_RETENTION_PERIODS` 仍可整体覆盖。发布流水线通过 Action Worker 的 `prepare-publication-target.ts` 在提交前按该配置清理更早的周期。长期历史应保存在 GitHub Releases 或归档中，而非 Git 树。超出保留窗口时，中央 CI 会失败。
 
 ## 发布命名
 
@@ -102,25 +102,24 @@ open-code-review-v0.4.2
 
 发布主流程由 Action Worker 负责：
 
-1. 源仓库能力与不可变的默认分支源码校验；
-2. 可信的中央 CI 证据（CI Evidence）与主分支写入保护（Main Write Guard）校验；
-3. 源仓库自有的 release manifest 校验；
-4. 中央解析的构建 Runner，以及源仓库自有构建脚本的执行；
-5. 产物打包、可选的签名 / attestation / SBOM 步骤、release manifest 物化，以及 Release 来源证明（provenance）；
-6. 目标仓库能力校验；
-7. 限定于目标仓库的 Tag 与 Release 冲突检查；
+1. 校验源仓库能力及默认分支的不可变源码；
+2. 校验可信中央 CI 证据（CI Evidence）与主分支写入保护（Main Write Guard）；
+3. 校验源仓库自有的 release manifest；
+4. 使用中央解析的构建 Runner，执行源仓库自有构建脚本；
+5. 打包产物、执行可选签名 / attestation / SBOM 步骤、物化 release manifest，并生成来源证明；
+6. 校验目标仓库能力；
+7. 检查目标仓库中是否存在冲突的 Tag 与 Release；
 8. 使用中央持有的目标仓库凭据执行发布；
 9. 重新下载 Release 资产进行验证，并支持回滚。
 
 源仓库不得持有 `external-vault` 的写入凭据。
 
-Release 标签在目标仓库中创建。源来源证明（provenance）需单独记录，不得与目标仓库 Tag 指向的提交相混淆。
+Release 标签在目标仓库中创建。来源证明需单独记录，不得与目标仓库 Tag 指向的提交相混淆。
 
 ## 原则
 
 公开仓库只存放公众消费者用于发现、下载、验证和理解已发布资产所需的内容。
 
-
 ## 自主分发
 
-A product may declare its own repository as the `target_repository` in its `release.manifest.json` and self-distribute its releases there. The tag convention `<release_key>-v<version>` applies to both this repository and a self-distributing repository. The `tools/` catalogue in this repository is the discovery layer for releases distributed here; a self-distributing product does not need a `tools/<key>/tool.json` entry here, but should state its distribution point in its own README.
+产品可以在自己的 `release.manifest.json` 中将仓库声明为 `target_repository`，并在那里自行分发 Release。`<release_key>-v<version>` 标签约定同时适用于本仓库和自行分发的仓库。本仓库的 `tools/` 目录仅负责发现此处发布的产物；自行分发的产品无需在此新增 `tools/<key>/tool.json`，但应在自身 README 中说明分发位置。

@@ -7,7 +7,7 @@
 
 **公开发布、可复用资产与分发元数据，不承载程序源码。**
 
-[![Release](https://img.shields.io/github/v/release/fongap-labs/external-vault?label=Release&display_name=tag&sort=semver&style=flat-square&labelColor=1B2A41&color=2A5588)](https://github.com/fongap-labs/external-vault/releases) [![Governed by Action Worker](https://img.shields.io/badge/Governed%20by-Action%20Worker-2A5588?style=flat-square&labelColor=1B2A41)](https://github.com/fongap-labs/action-worker)
+[![发布版本](https://img.shields.io/github/v/release/fongap-labs/external-vault?label=Release&display_name=tag&sort=semver&style=flat-square&labelColor=1B2A41&color=2A5588)](https://github.com/fongap-labs/external-vault/releases) [![由 Action Worker 治理](https://img.shields.io/badge/Governed%20by-Action%20Worker-2A5588?style=flat-square&labelColor=1B2A41)](https://github.com/fongap-labs/action-worker)
 
 [获取产物](#获取产物) · [发布约定](#发布约定) · [治理](#治理) · [许可证](#许可证) · [安全](#安全)
 
