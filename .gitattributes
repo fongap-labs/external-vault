@@ -1,6 +1,9 @@
 # Mark generated public artifacts as generated for GitHub Linguist.
 output/** linguist-generated=true
 
+# Normalize repository text; the working tree keeps the platform's native ending.
+* text=auto
+
 # Normalize workflow and script text for Linux runners.
 *.sh text eol=lf
 *.yml text eol=lf
