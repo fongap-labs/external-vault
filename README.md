@@ -1,111 +1,82 @@
 <div align="center">
 
-文档索引：[仓库文档](docs/README.md) · [分发治理](docs/DISTRIBUTION_GOVERNANCE.md)
-
-
 # external-vault
 
-**公开发布、可复用资产与分发元数据，不承载程序源码。**
+面向公众的分发与资产仓库：公开发布、可复用资料与分发元数据，不承载程序源码。
 
-[![发布版本](https://img.shields.io/github/v/release/fongap-labs/external-vault?label=Release&display_name=tag&sort=semver&style=flat-square&labelColor=1B2A41&color=2A5588)](https://github.com/fongap-labs/external-vault/releases) [![由 Action Worker 治理](https://img.shields.io/badge/Governed%20by-Action%20Worker-2A5588?style=flat-square&labelColor=1B2A41)](https://github.com/fongap-labs/action-worker)
+[![CI](https://img.shields.io/github/actions/workflow/status/fongap-labs/external-vault/notify-action-worker.yml?style=flat-square&labelColor=1B2A41&label=CI)](https://github.com/fongap-labs/external-vault/actions/workflows/notify-action-worker.yml) [![License](https://img.shields.io/badge/License-No_default-0969DA?style=flat-square&labelColor=1B2A41)](THIRD_PARTY_NOTICES.md)
 
-[获取产物](#获取产物) · [发布约定](#发布约定) · [治理](#治理) · [许可证](#许可证) · [安全](#安全)
+[快速开始](#快速开始) · [系统架构](#系统架构) · [文档导航](#文档导航) · [安全策略](SECURITY.md)
 
 </div>
 
-> 新手请从 **这是什么** 读到 **获取产物**。维护者可直接跳到 [发布约定](#发布约定)。
+## 项目定位
 
-## 这是什么
+本仓库只负责公开分发：程序源码、测试与构建逻辑保留在各自源仓库；跨仓库的 PR、Release 与部署治理由 [Action Worker](https://github.com/fongap-labs/action-worker) 统一管理。仓库公开可访问，不等于所有文件均被统一授权。
 
-程序源码、测试与构建逻辑保留在各自的源仓库中。本仓库只保留公开分发元数据、可复用资料、生成型非程序资产，以及通过 GitHub Releases 发布的版本化程序产物。
+| 职责 | 原则 |
+|---|---|
+| 分发元数据 | `tools/` 只保存公开目录与小型文本元数据；不提交版本化二进制、安装包或程序包 |
+| 可复用资产 | `skills/` 只保存分发型规范与参考资料；组织级 Agent 行为由 Action Worker 管理 |
+| 生成物资 | `output/` 保存报告、Feed、规则数据与简报等非程序公开资产，并按保留窗口清理 |
+| 发布产物 | GitHub Releases 是版本化程序产物的规范位置；源仓库不持有本仓库的写入凭据 |
+| 许可与归属 | 不设统一默认许可；每个资产按来源和随包声明确定许可，并保留上游署名义务 |
 
-## 一个例子
-
-一个产物从源仓库到用户手中，经过的路径如下：
+## 系统架构
 
 ```mermaid
 flowchart LR
-    A["源仓库<br/>manifest 声明构建"] --> B["Action Worker<br/>中央构建与产物校验"]
-    B --> C["external-vault<br/>GitHub Releases"]
-    C --> D["用户<br/>下载产物并校验 sha256"]
-    classDef brand fill:#2A5588,stroke:#1B2A41,color:#ffffff
-    classDef soft fill:#E8EEF6,stroke:#2A5588,color:#1B2A41
-    class C brand
-    class A,B,D soft
+    Source["源仓库<br/>源码、测试、构建"] -->|"release manifest"| Core
+    subgraph Core["Action Worker：唯一的构建与发布权威"]
+        Build["中央构建与校验"]
+        Publish["Release 治理"]
+        Build --> Publish
+    end
+    Core -->|"版本化产物与校验文件"| Releases["external-vault<br/>GitHub Releases"]
+    Core -->|"发现元数据"| Catalog["tools/ catalog"]
+    Releases --> Consumer["公开下载<br/>sha256 校验"]
+    Catalog --> Consumer
 ```
 
-源仓库只声明"构建什么"，Action Worker 负责构建、校验与发布；本仓库的 Releases 是产物唯一的规范位置，Git 树中不进入任何二进制。
+源仓库只声明构建什么，中央流程负责构建、校验与发布；Git 树中不进入任何二进制。详细说明见[架构文档](docs/ARCHITECTURE.md)。
 
-## 仓库内容
+## 快速开始
 
-仓库根目录包含以下五个目录：
+### 开始使用
 
-| 路径 | 用途 | 已分发资产示例 |
-| --- | --- | --- |
-| [`tools/`](tools/) | 工具索引（[`catalog.json`](tools/catalog.json)）与小型文本分发元数据 | `open-code-review`（来自 `alibaba/open-code-review` 验证镜像）、`r-base`（CRAN R 4.6.0 源码包，SHA-256 固定） |
-| [`skills/`](skills/) | 可复用的分发型规范与参考资料；组织级 Agent 行为由 [Action Worker](https://github.com/fongap-labs/action-worker) 管理 | `Calendar-Heatmap.md`（日历热力图实现规范） |
-| [`output/`](output/) | 报告、Feed、规则数据、简报等公开生成物 | `adfilter/`、`marketbrief/`、`pharmabrief/` |
-| [`docs/`](docs/) | 仓库级工程与分发规范 | [架构](docs/ARCHITECTURE.md) · [分发治理](docs/DISTRIBUTION_GOVERNANCE.md) |
-| [`.github/`](.github/) | 源仓库执行清单（manifest）与中央 CI 脚本 | — |
-
-机器可读的完整工具目录见 [`tools/catalog.json`](tools/catalog.json)。
-
-## 获取产物
-
-所有版本化产物都在 [Releases](https://github.com/fongap-labs/external-vault/releases) 发布。每个 Release 附带：
-
-- 可执行文件、安装包或压缩包；
-- 与每个产物一一对应的 `.sha256` 校验文件；
-- 该产物实际生效的许可证文件（如 `LICENSE.open-code-review`）。
-
-下载后建议先校验：
+1. 在 [Releases](https://github.com/fongap-labs/external-vault/releases) 中找到 `<release-key>-v<semver>` 标签对应的 Release。
+2. 下载目标产物、一一对应的 `.sha256` 校验文件，以及该产物实际生效的许可证文件。
+3. 校验通过后再使用：
 
 ```bash
 sha256sum -c <产物文件名>.sha256
 ```
 
-Release 说明中记录了来源证明（provenance）：源提交 SHA、中央构建的执行记录、CI Evidence 与 Main Write Guard 结论，可据此核验产物的可信来源。
+Release 说明记录来源证明（源提交 SHA、中央构建记录、CI Evidence 与 Main Write Guard 结论）。本仓库不含程序源码，不提供本地构建或测试命令；分发校验由 Action Worker 的中央 CI 执行，标签与资产命名规范见[分发治理](docs/DISTRIBUTION_GOVERNANCE.md)。
 
-## 发布约定
+## 目录结构
 
-GitHub Releases 是版本化程序产物的规范位置（canonical location）。Release 标签按产品划分，格式如下：
+| 路径 | 用途 |
+|---|---|
+| `tools/` | 工具索引（[`catalog.json`](tools/catalog.json)）与小型文本分发元数据 |
+| `skills/` | 可复用的分发型规范与参考资料 |
+| `output/` | 报告、Feed、规则数据与简报等公开生成物 |
+| `docs/` | 仓库级工程与分发规范 |
+| `.github/` | 执行清单、中央 CI 脚本与清单允许列表 |
 
-```text
-<release-key>-v<semver>
-```
+## 文档导航
 
-示例（均为已存在的 Release 标签）：
+| 分类 | 入口 |
+|---|---|
+| 规则与治理 | [分发治理](docs/DISTRIBUTION_GOVERNANCE.md) |
+| 接入与运维 | [工具目录](tools/catalog.json)、[仓库文档索引](docs/README.md) |
+| 架构与开发 | [架构](docs/ARCHITECTURE.md) |
+| 协作与变更 | [贡献指南](CONTRIBUTING.md)、[更新日志](CHANGELOG.md) |
 
-- `open-code-review-v1.13.0` — 同步上游 `alibaba/open-code-review` 的验证镜像（Linux amd64）
-- `r-base-v4.6.0` — SHA-256 固定的 CRAN R 4.6.0 源码压缩包
+完整列表见[文档索引](docs/README.md)。
 
-程序源码、构建逻辑与二进制产物不进入 Git 树。
+## 贡献与安全
 
-## 治理
-
-仓库级规范维护在 [`docs/`](docs/) 中。跨仓库的 PR 治理、AI 评审（AI Review）、门禁（Gate）、源码策略（Source Policy）、Release 策略与组织级 Agent Skills 由 [Action Worker](https://github.com/fongap-labs/action-worker) 统一管理。本仓库的 `skills/` 目录仅包含分发资产。
-
-文档权威顺序（自上而下，上位优先）：
-
-```text
-Action Worker shared governance
-        ↓
-DISTRIBUTION_GOVERNANCE
-        ↓
-ARCHITECTURE
-        ↓
-README
-```
-
-## 许可证
-
-本仓库**不设统一的默认许可协议**。仓库公开可访问，不等于所有文件均被统一授权复制、修改或再分发。未单独声明许可的内容，应向相应权利人取得授权。
-
-- [`output/adfilter/adfilter.txt`](output/adfilter/adfilter.txt) 单独标记为 **GPL-3.0-only**，依据同目录的 [`adfilter.txt.license`](output/adfilter/adfilter.txt.license)（SPDX 声明）与 [`LICENSE`](output/adfilter/LICENSE)（GPL-3.0 正文）。该声明不替代合并规则各上游项目的版权、署名及许可义务。
-- 其他第三方或镜像资产遵循各自上游许可；每个 GitHub Release 的实际许可按其来源和随包声明确定，本仓库不施加默认许可。
-
-上游归属、许可兼容性待核查事项见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
-## 安全
-
-请勿在公开 Issue 中披露漏洞。使用 GitHub 私密报告：**Security → Advisories → Report a vulnerability**。详见 [SECURITY.md](SECURITY.md)。
+- 提交与 PR 标题仅使用 `feat`、`fix`、`chore`，变更记录写入 `CHANGELOG.md` 的 `[Unreleased]`；提交前完成适用的中央预检，详见[贡献指南](CONTRIBUTING.md)。
+- 只接受经 Action Worker 验证的分发资产：不得直接上传未校验的构建产物，也不得将版本化程序产物提交到 Git 树。
+- 请勿在公开 Issue 中披露漏洞，使用 [SECURITY.md](SECURITY.md) 的私密报告渠道；本仓库不设统一默认许可，各资产许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
