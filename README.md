@@ -79,4 +79,5 @@ Release 说明记录来源证明（源提交 SHA、中央构建记录、CI Evide
 
 - 提交与 PR 标题仅使用 `feat`、`fix`、`chore`，变更记录写入 `CHANGELOG.md` 的 `[Unreleased]`；提交前完成适用的中央预检，详见[贡献指南](CONTRIBUTING.md)。
 - 只接受经 Action Worker 验证的分发资产：不得直接上传未校验的构建产物，也不得将版本化程序产物提交到 Git 树。
-- 请勿在公开 Issue 中披露漏洞，使用 [SECURITY.md](SECURITY.md) 的私密报告渠道；本仓库不设统一默认许可，各资产许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 本仓库不设统一默认许可：未声明的保留所有权利；已声明的以文件内标注为准；第三方和下载产物各自遵循原许可。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 请勿在公开 Issue 中披露漏洞，使用 [SECURITY.md](SECURITY.md) 的私密报告渠道。
