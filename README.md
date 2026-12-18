@@ -4,7 +4,8 @@
 
 面向公众的分发与资产仓库：公开发布、可复用资料与分发元数据，不承载程序源码。
 
-[![CI](https://img.shields.io/github/actions/workflow/status/fongap-labs/external-vault/notify-action-worker.yml?style=flat-square&labelColor=1B2A41&label=CI)](https://github.com/fongap-labs/external-vault/actions/workflows/notify-action-worker.yml) [![License](https://img.shields.io/badge/License-No_default-0969DA?style=flat-square&labelColor=1B2A41)](THIRD_PARTY_NOTICES.md)
+<!-- README badges: generated centrally at fongap-labs/action-worker/governance/readme-badges. Do not edit colors locally. -->
+[![CI](https://img.shields.io/github/actions/workflow/status/fongap-labs/external-vault/notify-action-worker.yml?style=flat-square&labelColor=19283E&label=CI)](https://github.com/fongap-labs/external-vault/actions/workflows/notify-action-worker.yml) [![License](https://img.shields.io/badge/License-No%20default-376D9C?style=flat-square&labelColor=19283E)](THIRD_PARTY_NOTICES.md)
 
 [快速开始](#快速开始) · [系统架构](#系统架构) · [文档导航](#文档导航) · [安全策略](SECURITY.md)
 
