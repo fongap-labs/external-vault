@@ -1,9 +1,11 @@
-# External Vault 项目规则
+# External Vault Project Policy
 
-本文件记录 External Vault 仓库专属规则；通用智能体规则见根目录 AGENTS.md（全组织逐字一致）。
+> **<span style="color:red">CONFLICT: No rule here may conflict with root AGENTS.md; any conflict requires manual confirmation and must be annotated here in bold red before resolution.</span>**
 
-- dev 已停用且当前不存在；不得重新初始化或向其提交，遵循中央分支合同，以 main 为 PR 目标。
-- 	ools/ 存放公开目录和分发元数据；skills/ 存放公开规范与提示；output/ 存放非程序资产；GitHub Releases 存放版本化可执行文件。
-- 程序源码、测试、构建打包实现及私有配置保存在源仓库；不得将版本化二进制、安装包或程序包提交到 Git。
-- 源仓库负责构建和验证产物，再向 Action Worker 派发 un-release；目标仓库写入凭据保存在 Action Worker。
-- 修改分发行为前遵循 docs/ARCHITECTURE.md 与 docs/DISTRIBUTION_GOVERNANCE.md。
+This file supplements the shared root AGENTS.md with External Vault-specific rules. It is machine-read and English-only; it never weakens or overrides AGENTS.md.
+
+- dev is retired and does not exist; never reinitialize or target it. Follow the central branch contract with main as the PR target.
+- tools/ holds public catalogs and distribution metadata; skills/ holds public specifications and prompts; output/ holds non-program assets; GitHub Releases hold versioned executables.
+- Program source, tests, build/packaging implementation and private configuration stay in the source repository; never commit versioned binaries, installers or packages to Git.
+- The source repository builds and verifies artifacts, then dispatches run-release to Action Worker; target repository write credentials live in Action Worker.
+- Follow docs/ARCHITECTURE.md and docs/DISTRIBUTION_GOVERNANCE.md before changing distribution behavior.
