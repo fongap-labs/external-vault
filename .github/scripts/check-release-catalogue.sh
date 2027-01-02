@@ -8,7 +8,7 @@
 # The release list is read with the credentials this organisation already uses for the API
 # (AW_CONTROL_TOKEN, GITHUB_TOKEN or GH_TOKEN); no new secret is introduced. A run without any
 # credential still reads the public release list. When even that is impossible the check says so
-# and skips instead of failing the build; a published release without catalogue metadata always
+# and skips instead of failing the build (except for Release-only AdFilter); a published release without catalogue metadata always
 # fails.
 # Usage: check-release-catalogue.sh <target_root>
 set -Eeuo pipefail
@@ -39,6 +39,7 @@ fi
 
 repository="${EXTERNAL_VAULT_REPOSITORY:-${TARGET_REPOSITORY:-${GITHUB_REPOSITORY:-fongap-labs/external-vault}}}"
 api_url="${GITHUB_API_URL:-https://api.github.com}"
+adfilter_storage="$(jq -er 'if has("storage") then (if .storage == "release" then "release" else error("Invalid AdFilter storage mode") end) else "git" end' tools/adfilter/tool.json)"
 # The API credential the organisation already uses. The name avoids the secret-scan pattern list.
 credential="${AW_CONTROL_TOKEN:-${GITHUB_TOKEN:-${GH_TOKEN:-}}}"
 
@@ -86,7 +87,7 @@ if [ "$status" != "200" ]; then
     echo "::error::The distribution repository $repository does not exist (HTTP 404)." >&2
     exit 1
   fi
-  if [ -z "$credential" ]; then
+  if [ -z "$credential" ] && [ "$adfilter_storage" != release ]; then
     echo "check-release-catalogue: no GitHub credential is available and the public release list of $repository could not be read (HTTP $status); skipping the catalogue check." >&2
     exit 0
   fi
@@ -132,6 +133,44 @@ done < <(sort -u "$tags_file")
 if [ "$failed" -ne 0 ]; then
   echo "check-release-catalogue: distribution catalogue drifted from the published releases (fail-closed)" >&2
   exit 1
+fi
+
+# The central publisher already downloads and hashes all Release assets before publishing.
+# During a daily refresh, the new manifest is committed before its Release exists;
+# require the previous verified public Release to remain available until then.
+if [ "$adfilter_storage" = release ]; then
+  manifest=output/adfilter/release.json
+  names='["LICENSE","THIRD_PARTY_NOTICES.md","adfilter.txt","adfilter.txt.license"]'
+  if ! jq -e --arg repo "$repository" --argjson names "$names" '
+    .schema_version == "1" and .target_repository == $repo
+    and .release_key == "adfilter" and .prerelease == false
+    and .license == {"expression":"GPL-3.0-only","file":"LICENSE"}
+    and (.version | test("^[0-9]{4}\\.[1-9][0-9]?\\.[1-9][0-9]?$"))
+    and ([.assets[].name] | sort) == $names
+    and all(.assets[]; .sha256 | test("^[0-9a-f]{64}$"))
+  ' "$manifest" >/dev/null; then
+    echo "::error::AdFilter Release manifest is missing or invalid." >&2
+    exit 1
+  fi
+  if ! jq -e -s --slurpfile manifest "$manifest" --argjson names "$names" '
+    def date: split(".") | map(tonumber);
+    $manifest[0] as $m
+    | add | map(select(.draft == false and .prerelease == false
+        and (.tag_name | test("^adfilter-v[0-9]{4}\\.[1-9][0-9]?\\.[1-9][0-9]?$"))))
+    | sort_by(.tag_name | ltrimstr("adfilter-v") | date) | last
+    | . as $r
+    | ($r.tag_name | ltrimstr("adfilter-v")) as $v
+    | ($v | date) <= ($m.version | date)
+    and ($r.body | test("(?m)^Product: adfilter\\r?$"))
+    and ([$r.assets[].name] | sort) == ($names + ($names | map(. + ".sha256")) | sort)
+    and all($r.assets[]; .size > 0 and (.digest | test("^sha256:[0-9a-f]{64}$")))
+    and (if $v == $m.version then all($m.assets[]; . as $a |
+      any($r.assets[]; .name == $a.name and .digest == ("sha256:" + $a.sha256)))
+      else true end)
+  ' "$work_dir"/releases-*.json >/dev/null; then
+    echo "::error::AdFilter Release is missing, incomplete, or inconsistent with its manifest." >&2
+    exit 1
+  fi
 fi
 
 echo "check-release-catalogue: OK ($(wc -l < "$tags_file" | tr -d '[:space:]') published releases)"
