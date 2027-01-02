@@ -1,0 +1,13 @@
+{
+  "schema_version": "1",
+  "release_key": "adfilter",
+  "source_repository": "fongap-labs/external-vault",
+  "release_channel": "stable",
+  "version_scheme": "utc-date",
+  "asset": "adfilter.txt",
+  "checksum_asset": "adfilter.txt.sha256",
+  "license_path": "output/adfilter/LICENSE",
+  "license_metadata_path": "output/adfilter/adfilter.txt.license",
+  "attribution_path": "THIRD_PARTY_NOTICES.md",
+  "license_expression": "GPL-3.0-only"
+}
