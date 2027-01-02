@@ -53,8 +53,22 @@ for path in LICENSE LICENSE.md COPYING; do
     exit 1
   fi
 done
-if [ ! -f output/adfilter/adfilter.txt ] || [ ! -f output/adfilter/LICENSE ] || [ ! -f output/adfilter/adfilter.txt.license ]; then
-  echo "central-ci: AdFilter rules, GPL-3.0 license text or SPDX metadata is missing" >&2
+# Keep the existing Git delivery until an actual Release has been verified.
+case "$(jq -er 'if has("storage") then (if .storage == "release" then "release" else error("Invalid AdFilter storage mode") end) else "git" end' tools/adfilter/tool.json)" in
+  git)
+    [ -f output/adfilter/adfilter.txt ] || { echo "central-ci: AdFilter rules are missing" >&2; exit 1; }
+    ;;
+  release)
+    [ ! -e output/adfilter/adfilter.txt ] && [ -f output/adfilter/release.json ] ||
+      { echo "central-ci: Release delivery requires release.json and no Git rules file" >&2; exit 1; }
+    ;;
+  *)
+    echo "central-ci: Invalid AdFilter storage mode" >&2
+    exit 1
+    ;;
+esac
+if [ ! -f output/adfilter/LICENSE ] || [ ! -f output/adfilter/adfilter.txt.license ]; then
+  echo "central-ci: AdFilter GPL-3.0 license text or SPDX metadata is missing" >&2
   exit 1
 fi
 if ! grep -Fq "Version 3, 29 June 2007" output/adfilter/LICENSE; then
